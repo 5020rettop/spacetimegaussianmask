@@ -28,17 +28,17 @@ class TrackerDemo:
     def generate_trackers(self):
         # Generate a slightly larger grid of points
         grid_size = int(np.sqrt(self.num_trackers))
-        x = np.linspace(10, 70, grid_size)  # Expanded region in the image
-        y = np.linspace(10, 70, grid_size)
+        x = np.linspace(20, 240, grid_size)  # Expanded region in the image
+        y = np.linspace(20, 240, grid_size)
         xv, yv = np.meshgrid(x, y)
         grid_points = np.stack([xv.ravel(), yv.ravel()], axis=-1)
 
-        # Create trackers that move slightly with each frame
+        # Create trackers that move consistently with the checkerboard
         trackers = np.zeros((self.num_trackers, self.num_frames, 2))
         for i in range(self.num_trackers):
             for f in range(self.num_frames):
-                # Add a small motion based on the frame number
-                offset = np.array([f * 0.5, f * 0.5])  # Move diagonally
+                # Add a consistent motion based on the frame number
+                offset = np.array([f * 4.0, f * 4.0])  # Match checkerboard motion
                 trackers[i, f, :] = grid_points[i % len(grid_points)] + offset
 
         return trackers
@@ -125,12 +125,25 @@ class TrackerDemo:
         # Convert lists to arrays for easier handling
         self.adjusted_positions_by_frame = {f: np.array(positions) for f, positions in self.adjusted_positions_by_frame.items()}
 
+    def generate_checkerboard(self, size=10, num_squares=8, frame_offset=0):
+        # Generate a checkerboard pattern that moves consistently with the grid
+        x = np.linspace(0, size * num_squares, size * num_squares) - frame_offset * 1.0
+        y = np.linspace(0, size * num_squares, size * num_squares) - frame_offset * 1.0
+        xv, yv = np.meshgrid(x, y)
+        checkerboard = ((xv // size % 2) == (yv // size % 2)).astype(int)
+        return checkerboard
+
     def update_display(self):
         self.ax.clear()
-        self.ax.set_xlim(0, 100)
-        self.ax.set_ylim(0, 100)
+        self.ax.set_xlim(0, 400)
+        self.ax.set_ylim(0, 400)
         self.ax.set_aspect('equal')
         self.ax.set_facecolor('white')
+
+        # Generate and plot the checkerboard background with consistent motion
+        checkerboard = self.generate_checkerboard(size=10, num_squares=10, frame_offset=self.current_frame)
+        extent = [0, 400, 0, 400]
+        self.ax.imshow(checkerboard, cmap='gray', extent=extent, origin='lower', alpha=0.5)
 
         # Plot current frame trackers (original points)
         positions = self.trackers[:, self.current_frame]
