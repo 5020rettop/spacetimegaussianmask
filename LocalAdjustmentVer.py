@@ -28,8 +28,8 @@ class TrackerDemo:
     def generate_trackers(self):
         # Generate a slightly larger grid of points
         grid_size = int(np.sqrt(self.num_trackers))
-        x = np.linspace(20, 240, grid_size)  # Expanded region in the image
-        y = np.linspace(20, 240, grid_size)
+        x = np.linspace(0, 240, grid_size)  # Expanded region in the image
+        y = np.linspace(0, 240, grid_size)
         xv, yv = np.meshgrid(x, y)
         grid_points = np.stack([xv.ravel(), yv.ravel()], axis=-1)
 
@@ -188,3 +188,11 @@ class TrackerDemo:
 demo = TrackerDemo()
 demo.fig.canvas.mpl_connect('key_press_event', demo.on_key)
 plt.show()
+
+# Add a new set of points that appear at frame 20
+        if self.current_frame >= 20:
+            # Define the new grid of 4 points centered around (50, 50)
+            new_points = np.array([
+                [48, 48], [48, 52], [52, 48], [52, 52]
+            ]) + (self.current_frame - 20) * np.array([4, 4])  # Apply the same movement pattern
+            self.ax.scatter(new_points[:, 0], new_points[:, 1], c='blue', s=50, zorder=4, label='New Points')
